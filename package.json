@@ -1,0 +1,14 @@
+{
+  "name": "welcome-compass",
+  "version": "1.0.0",
+  "description": "Mobile-first inclusive travel directory: React + Express REST API",
+  "type": "module",
+  "scripts": {
+    "dev:server": "node server/index.js",
+    "build": "vite build client",
+    "start": "node server/index.js",
+    "test": "node --test server/app.test.js"
+  },
+  "dependencies": { "express": "^4.19.2" },
+  "devDependencies": { "@vitejs/plugin-react": "^4.3.1", "react": "^18.3.1", "react-dom": "^18.3.1", "vite": "^5.4.0" }
+}
