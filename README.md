@@ -23,4 +23,7 @@ For development, run `npm start` and `npx vite client` in two terminals (Vite pr
 
 ## Design notes
 - Responsive from 360px up, light and dark themes, 44px touch targets, labelled form fields, live status region.
-- Reviews are stored in memory; swapping in MongoDB is the next step.
+- Data layer is a small store interface (memory or MongoDB), so the API code is identical for both.
+
+## MongoDB (optional)
+Copy `.env.example` to `.env` and set `MONGODB_URI` to your Atlas connection string. On first start the app seeds the `places` collection in the `welcome_compass` database; reviews then persist across restarts. Without `MONGODB_URI` it falls back to an in-memory store. Never commit `.env`.

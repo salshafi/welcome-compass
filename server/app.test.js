@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "./app.js";
+import { createMemoryStore } from "./store.js";
 
 async function start() {
-  const server = createApp().listen(0);
+  const server = createApp(createMemoryStore()).listen(0);
   await new Promise(r => server.once("listening", r));
   return { server, base: `http://localhost:${server.address().port}` };
 }
