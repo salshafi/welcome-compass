@@ -1,7 +1,7 @@
 # Welcome Compass
 
 [![CI](https://github.com/salshafi/welcome-compass/actions/workflows/ci.yml/badge.svg)](https://github.com/salshafi/welcome-compass/actions/workflows/ci.yml)
-
+**Live demo:** https://welcome-compass.onrender.com *(free hosting, so the first load can take about 50 seconds)*
 A mobile-first inclusive travel directory. Search and filter places, read and add reviews, and add new places. Built as a full-stack portfolio project.
 **All listings are fictional sample data.**
 
