@@ -12,10 +12,10 @@ async function start() {
 test("lists all places and filters by search, category and tag", async () => {
   const { server, base } = await start();
   try {
-    assert.equal((await (await fetch(`${base}/api/places`)).json()).length, 5);
-    assert.equal((await (await fetch(`${base}/api/places?q=ottawa`)).json()).length, 1);
-    assert.equal((await (await fetch(`${base}/api/places?category=Hotel`)).json()).length, 2);
-    assert.equal((await (await fetch(`${base}/api/places?tag=Multilingual`)).json()).length, 2);
+    assert.equal((await (await fetch(`${base}/api/places`)).json()).length, 18);
+    assert.equal((await (await fetch(`${base}/api/places?q=ottawa`)).json()).length, 2);
+    assert.equal((await (await fetch(`${base}/api/places?category=Hotel`)).json()).length, 4);
+    assert.equal((await (await fetch(`${base}/api/places?tag=Multilingual`)).json()).length, 6);
   } finally { server.close(); }
 });
 
@@ -42,5 +42,30 @@ test("rejects invalid reviews with details", async () => {
     const res = await fetch(`${base}/api/places/1/reviews`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ author: "", rating: 9, comment: "no" }) });
     assert.equal(res.status, 400);
     assert.equal((await res.json()).details.length, 3);
+  } finally { server.close(); }
+});
+
+test("filters endpoint lists real categories and tags", async () => {
+  const { server, base } = await start();
+  try {
+    const f = await (await fetch(`${base}/api/filters`)).json();
+    assert.ok(f.categories.includes("Café") && f.categories.includes("Museum"));
+    assert.ok(f.tags.includes("Multilingual"));
+    assert.ok(f.allowedCategories.includes("Bar"));
+  } finally { server.close(); }
+});
+
+test("creates a place and rejects an invalid one", async () => {
+  const { server, base } = await start();
+  const post = body => fetch(`${base}/api/places`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  try {
+    const ok = await post({ name: "Test Café", city: "Ottawa", country: "Canada", category: "Café", tags: ["Quiet hours"], description: "Test." });
+    assert.equal(ok.status, 201);
+    const created = await ok.json();
+    assert.equal(created.id, 19);
+    assert.equal((await (await fetch(`${base}/api/places/19`)).json()).name, "Test Café");
+    const bad = await post({ name: "x", city: "", country: "Canada", category: "Spaceship", tags: "no" });
+    assert.equal(bad.status, 400);
+    assert.ok((await bad.json()).details.length >= 4);
   } finally { server.close(); }
 });

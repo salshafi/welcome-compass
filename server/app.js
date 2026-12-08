@@ -1,5 +1,6 @@
 import express from "express";
 import { createMemoryStore } from "./store.js";
+import { ALLOWED_CATEGORIES } from "./data.js";
 
 export function createApp(store = createMemoryStore()) {
   const app = express();
@@ -10,6 +11,26 @@ export function createApp(store = createMemoryStore()) {
     const { q = "", category = "", tag = "" } = req.query;
     const out = await store.list({ q: String(q), category: String(category), tag: String(tag) });
     res.json(out.map(withRating));
+  }));
+
+  app.get("/api/filters", wrap(async (_req, res) => {
+    res.json({ ...(await store.filters()), allowedCategories: ALLOWED_CATEGORIES });
+  }));
+
+  // POST /api/places  { name, city, country, category, tags[], description }
+  app.post("/api/places", wrap(async (req, res) => {
+    const { name, city, country, category, tags = [], description = "" } = req.body ?? {};
+    const errors = [];
+    const text = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.trim().length <= max;
+    if (!text(name, 2, 60)) errors.push("name must be 2-60 characters");
+    if (!text(city, 2, 40)) errors.push("city must be 2-40 characters");
+    if (!text(country, 2, 40)) errors.push("country must be 2-40 characters");
+    if (!ALLOWED_CATEGORIES.includes(category)) errors.push(`category must be one of: ${ALLOWED_CATEGORIES.join(", ")}`);
+    if (!Array.isArray(tags) || tags.length > 6 || tags.some(t => !text(t, 2, 30))) errors.push("tags must be up to 6 items of 2-30 characters");
+    if (typeof description !== "string" || description.length > 300) errors.push("description must be at most 300 characters");
+    if (errors.length) return res.status(400).json({ error: "Validation failed", details: errors });
+    const place = await store.addPlace({ name: name.trim(), city: city.trim(), country: country.trim(), category, tags: [...new Set(tags.map(t => t.trim()))], description: description.trim() });
+    res.status(201).json(withRating(place));
   }));
 
   app.get("/api/places/:id", wrap(async (req, res) => {
